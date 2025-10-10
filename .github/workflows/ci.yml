@@ -27,19 +27,20 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.REPO_TOKEN }}
 
-      - name: Select env-scoped secrets into common vars
+      - name: Map env secrets
+        if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.fork == false }}
         run: |
-          if [ "${{ matrix.environment }}" = "tenant1" ]; then
-            echo "PROJECT_ID=${{ secrets.TENANT1_PROJECT_ID }}" >> $GITHUB_ENV
-            echo "SA_KEY<<EOF" >> $GITHUB_ENV
-            echo '${{ secrets.TENANT1_SA_KEY }}' >> $GITHUB_ENV
-            echo "EOF" >> $GITHUB_ENV
-          else
-            echo "PROJECT_ID=${{ secrets.TENANT2_PROJECT_ID }}" >> $GITHUB_ENV
-            echo "SA_KEY<<EOF" >> $GITHUB_ENV
-            echo '${{ secrets.TENANT2_SA_KEY }}' >> $GITHUB_ENV
-            echo "EOF" >> $GITHUB_ENV
-          fi
+            if [ "${{ matrix.environment }}" = "tenant1" ]; then
+              echo "PROJECT_ID=${{ secrets.TENANT1_PROJECT_ID }}" >> $GITHUB_ENV
+              echo "SA_KEY<<EOF" >> $GITHUB_ENV
+              echo '${{ secrets.TENANT1_SA_KEY }}' >> $GITHUB_ENV
+              echo "EOF" >> $GITHUB_ENV
+            else
+              echo "PROJECT_ID=${{ secrets.TENANT2_PROJECT_ID }}" >> $GITHUB_ENV
+              echo "SA_KEY<<EOF" >> $GITHUB_ENV
+              echo '${{ secrets.TENANT2_SA_KEY }}' >> $GITHUB_ENV
+              echo "EOF" >> $GITHUB_ENV
+            fi
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -49,7 +50,7 @@ jobs:
       - name: Authenticate to Google Cloud (Service Account JSON)
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.TENANT1_PROJECT_ID }}
+          credentials_json: ${{ secrets.TENANT1_SA_KEY }}
       - name: Setup gcloud
         uses: google-github-actions/setup-gcloud@v2
 
