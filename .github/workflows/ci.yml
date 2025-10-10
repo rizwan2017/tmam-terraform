@@ -18,7 +18,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: ${{ env.TF_WORKING_DIR }}
+        working-directory: "tmam-terraform"
 
     steps:
       - name: Checkout
