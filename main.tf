@@ -4,7 +4,7 @@ module "tenant1" {
     google      = google.tenant1
     google-beta = google-beta.tenant1
   }
-  project_id          = "tentant-1"
+  project_id          = "tentant1"
   region              = "us-central1"
   zone                = "us-central1-a"
   tenant_name         = "tenant1"
@@ -13,8 +13,8 @@ module "tenant1" {
   disk_type           = "pd-standard"
   network_cidr        = "11.0.0.0/16"
   subnet_cidr         = "11.0.0.0/24"
-  kms_key_ring_name   = "tenant2-ring"
-  kms_crypto_key_name = "tenant3-boot"
+  kms_key_ring_name   = "tenant1-ring"
+  kms_crypto_key_name = "tenant1-boot"
   enable_cmek         = true
 }
 
@@ -24,7 +24,7 @@ module "tenant2" {
     google      = google.tenant2
     google-beta = google-beta.tenant2
   }
-  project_id          = "tenant-2-474611"
+  project_id          = "tenant-2"
   region              = "us-central1"
   zone                = "us-central1-a"
   tenant_name         = "tenant2"
