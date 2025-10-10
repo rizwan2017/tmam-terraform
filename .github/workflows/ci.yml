@@ -14,13 +14,6 @@ jobs:
     strategy:
       matrix:
         environment: [ tenant1, tenant2 ]
-        include:
-        - environment: tenant1
-          PROJECT_ID: ${{ secrets.TENANT1_PROJECT_ID }}
-          SA_KEY:     ${{ secrets.TENANT1_SA_KEY }}
-        - environment: tenant2
-          PROJECT_ID: ${{ secrets.TENANT2_PROJECT_ID }}
-          SA_KEY:     ${{ secrets.TENANT2_SA_KEY }}
     environment: ${{ matrix.environment }}
     defaults:
       run:
@@ -64,9 +57,13 @@ jobs:
         run: terraform validate
 
       - name: Terraform Plan (${{ matrix.environment }})
+        env:
+          TF_VAR_project_id: ${{ secrets.TENANT1_PROJECT_ID }}
         run: terraform plan -no-color -out=plan-${{ matrix.environment }}.out
 
 
       - name: Terraform Apply (only on merge to main)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TF_VAR_project_id: ${{ secrets.TENANT1_PROJECT_ID }}
         run: terraform apply -auto-approve plan-${{ matrix.environment }}.out
