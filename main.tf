@@ -1,18 +1,18 @@
 module "tenant1" {
-  source      = "github.com/rizwan2017/tmam-terraform-module//?ref=v1.0.1"
+  source = "github.com/rizwan2017/tmam-terraform-module//?ref=v1.0.1"
   providers = {
     google      = google.tenant1
     google-beta = google-beta.tenant1
   }
-  project_id  = "tentant-1"
-  region      = "us-central1"
-  zone        = "us-central1-a"
-  tenant_name = "tenant1"
+  project_id   = "tentant-1"
+  region       = "us-central1"
+  zone         = "us-central1-a"
+  tenant_name  = "tenant1"
   machine_type = "e2-micro"
   disk_size_gb = 10
-  disk_type = "pd-standard"
+  disk_type    = "pd-standard"
   network_cidr = "11.0.0.0/16"
-  subnet_cidr = "11.0.0.0/24"
+  subnet_cidr  = "11.0.0.0/24"
 }
 
 /* module "tenant2" {
