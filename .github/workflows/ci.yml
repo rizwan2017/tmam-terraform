@@ -1,0 +1,72 @@
+name: Terraform
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+env:
+  TF_WORKING_DIR: tmam-terraform
+
+jobs:
+  tf:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [ tenant1, tenant2 ]
+        include:
+        - environment: tenant1
+          PROJECT_ID: ${{ secrets.TENANT1_PROJECT_ID }}
+          SA_KEY:     ${{ secrets.TENANT1_SA_KEY }}
+        - environment: tenant2
+          PROJECT_ID: ${{ secrets.TENANT2_PROJECT_ID }}
+          SA_KEY:     ${{ secrets.TENANT2_SA_KEY }}
+    environment: ${{ matrix.environment }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select env-scoped secrets into common vars
+        run: |
+          if [ "${{ matrix.environment }}" = "tenant1" ]; then
+            echo "PROJECT_ID=${{ secrets.TENANT1_PROJECT_ID }}" >> $GITHUB_ENV
+            echo "SA_KEY<<EOF" >> $GITHUB_ENV
+            echo '${{ secrets.TENANT1_SA_KEY }}' >> $GITHUB_ENV
+            echo "EOF" >> $GITHUB_ENV
+          else
+            echo "PROJECT_ID=${{ secrets.TENANT2_PROJECT_ID }}" >> $GITHUB_ENV
+            echo "SA_KEY<<EOF" >> $GITHUB_ENV
+            echo '${{ secrets.TENANT2_SA_KEY }}' >> $GITHUB_ENV
+            echo "EOF" >> $GITHUB_ENV
+          fi
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.6
+
+      - name: Authenticate to Google Cloud (Service Account JSON)
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.TENANT1_PROJECT_ID }}
+      - name: Setup gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan (${{ matrix.environment }})
+        run: terraform plan -no-color -out=plan-${{ matrix.environment }}.out
+
+
+      - name: Terraform Apply (only on merge to main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: terraform apply -auto-approve plan-${{ matrix.environment }}.out
