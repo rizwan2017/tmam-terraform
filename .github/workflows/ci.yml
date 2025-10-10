@@ -6,7 +6,7 @@ on:
   pull_request:
 
 env:
-  TF_WORKING_DIR: tmam-terraform
+  TF_WORKING_DIR: .
 
 jobs:
   tf:
