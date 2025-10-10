@@ -4,9 +4,9 @@ module "tenant1" {
     google      = google.tenant1
     google-beta = google-beta.tenant1
   }
-  project_id          = "tentant1"
-  region              = "us-central1"
-  zone                = "us-central1-a"
+  project_id          = var.tenant_project_id
+  region              = var.region
+  zone                = var.zone
   tenant_name         = "tenant1"
   machine_type        = "e2-micro"
   disk_size_gb        = 10
@@ -24,9 +24,9 @@ module "tenant2" {
     google      = google.tenant2
     google-beta = google-beta.tenant2
   }
-  project_id          = "tenant-2"
-  region              = "us-central1"
-  zone                = "us-central1-a"
+  project_id          = var.tenant_project_id_2
+  region              = var.region
+  zone                = var.zone
   tenant_name         = "tenant2"
   machine_type        = "e2-micro"
   disk_size_gb        = 10
