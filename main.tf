@@ -15,7 +15,7 @@ module "tenant1" {
   subnet_cidr  = "11.0.0.0/24"
 }
 
-/* module "tenant2" {
+module "tenant2" {
   source      = "github.com/rizwan2017/tmam-terraform-module//?ref=v1.0.1"
   providers = {
     google      = google.tenant2
@@ -30,7 +30,7 @@ module "tenant1" {
   disk_type = "pd-standard"
   network_cidr = "10.0.0.0/16"
   subnet_cidr = "10.0.0.0/24"
-} */
+}
 
 
 
