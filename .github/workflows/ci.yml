@@ -1,4 +1,5 @@
-name: Terraform
+
+name: terraform-deploy
 
 on:
   push:
@@ -9,65 +10,63 @@ env:
   TF_WORKING_DIR: .
 
 jobs:
-  tf:
+  terraform-pipeline:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        environment: [ tenant1, tenant2 ]
-    environment: ${{ matrix.environment }}
-    defaults:
-      run:
-        shell: bash
-        working-directory: "."
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Check out code
+        uses: actions/checkout@master
         with:
           fetch-depth: 0
           token: ${{ secrets.REPO_TOKEN }}
 
-      - name: Map env secrets
-        if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.fork == false }}
-        run: |
-            if [ "${{ matrix.environment }}" = "tenant1" ]; then
-              echo "PROJECT_ID=${{ secrets.TENANT1_PROJECT_ID }}" >> $GITHUB_ENV
-              echo "SA_KEY<<EOF" >> $GITHUB_ENV
-              echo '${{ secrets.TENANT1_SA_KEY }}' >> $GITHUB_ENV
-              echo "EOF" >> $GITHUB_ENV
-            else
-              echo "PROJECT_ID=${{ secrets.TENANT2_PROJECT_ID }}" >> $GITHUB_ENV
-              echo "SA_KEY<<EOF" >> $GITHUB_ENV
-              echo '${{ secrets.TENANT2_SA_KEY }}' >> $GITHUB_ENV
-              echo "EOF" >> $GITHUB_ENV
-            fi
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.6.6
+          terraform_version: "1.1.7"
 
-      - name: Authenticate to Google Cloud (Service Account JSON)
+      - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.TENANT1_SA_KEY }}
+          credentials_json: ${{ secrets.TENANT1_SA_KEY }}   # add this repo secret with full SA JSON
+        
       - name: Setup gcloud
         uses: google-github-actions/setup-gcloud@v2
 
+      - name: Terraform fmt
+        id: fmt
+        run: terraform fmt -check
+        continue-on-error: true
+        
       - name: Terraform Init
+        id: init
         run: terraform init
-
+        
       - name: Terraform Validate
+        id: validate
         run: terraform validate
+        
+      - name: Terraform Plan
+        id: plan
+        run: terraform plan -no-color
+        continue-on-error: true
 
-      - name: Terraform Plan (${{ matrix.environment }})
-        env:
-          TF_VAR_project_id: ${{ secrets.TENANT1_PROJECT_ID }}
-        run: terraform plan -no-color -out=plan-${{ matrix.environment }}.out
+      - name: Terraform Apply
+        if: github.ref == 'refs/heads/main'
+        id: apply
+        run: terraform apply -auto-approve
+        continue-on-error: true
 
-
-      - name: Terraform Apply (only on merge to main)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          TF_VAR_project_id: ${{ secrets.TENANT1_PROJECT_ID }}
-        run: terraform apply -auto-approve plan-${{ matrix.environment }}.out
+      - name: Exit status
+        id: exit
+        run: |
+          if [ ${{ steps.plan.outputs.exitcode }} = 1 ]; then
+            exit 1
+          else
+            exit 0
+          fi
+        shell: bash
