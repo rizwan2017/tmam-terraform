@@ -56,8 +56,8 @@ jobs:
         continue-on-error: true
         env:
           GOOGLE_CREDENTIALS: ${{ secrets.GCP_SA_KEY }}
-          # TF_VAR_tenant_project_id: tanent1
-          # TF_VAR_tenant_project_id_2: tanent2
+          TF_VAR_tenant_project_id: tanent1
+          TF_VAR_tenant_project_id_2: tanent2
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main'
