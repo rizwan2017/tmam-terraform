@@ -1,5 +1,5 @@
 module "tenant1" {
-  source = "github.com/rizwan2017/tmam-terraform-module//?ref=v1.0.2"
+  source = "github.com/rizwan2017/tmam-terraform-module//?ref=v1.0.3"
   providers = {
     google      = google.tenant1
     google-beta = google-beta.tenant1
@@ -19,7 +19,7 @@ module "tenant1" {
 }
 
 module "tenant2" {
-  source = "github.com/rizwan2017/tmam-terraform-module//?ref=v1.0.2"
+  source = "github.com/rizwan2017/tmam-terraform-module//?ref=v1.0.3"
   providers = {
     google      = google.tenant2
     google-beta = google-beta.tenant2
