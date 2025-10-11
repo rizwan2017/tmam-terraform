@@ -3,6 +3,8 @@ This repo used for Tmam interview assessment
 
 ### Terraform prerequisites
 
+- **Note**: Below are the prerequesties to deploy resources into tenant gcp project.            I have not included these these steps into terraform as it add more work and stragy. 
+
 - **Projects**: Create two GCP projects and attach billing (example: `tanent1`, `tanent2`).
 - **APIs**: Enable `compute.googleapis.com`, `iam.googleapis.com`, and if using CMEK, `cloudkms.googleapis.com` in both projects.
 - **Terraform service account**: In `tanent1`, create `terraform@tanent1.iam.gserviceaccount.com` and generate a JSON key for CI.
@@ -20,7 +22,7 @@ This repo used for Tmam interview assessment
 After the above:
 
 ```bash
-terraform init -migrate-state
-terraform plan
-terraform apply -auto-approve
+
+Create a pull request to review the plan and merge the pull reqesust to apply the changes. 
+
 ```
