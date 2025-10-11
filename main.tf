@@ -13,8 +13,8 @@ module "tenant1" {
   disk_type           = "pd-standard"
   network_cidr        = "11.0.0.0/16"
   subnet_cidr         = "11.0.0.0/24"
-  kms_key_ring_name   = "tenant1-ring"
-  kms_crypto_key_name = "tenant1-boot"
+  kms_key_ring_name   = "tenant1-ring1"
+  kms_crypto_key_name = "tenant1-boot1"
   enable_cmek         = true
 }
 
@@ -33,8 +33,8 @@ module "tenant2" {
   disk_type           = "pd-standard"
   network_cidr        = "10.0.0.0/16"
   subnet_cidr         = "10.0.0.0/24"
-  kms_key_ring_name   = "tenant2-ring"
-  kms_crypto_key_name = "tenant2-boot"
+  kms_key_ring_name   = "tenant2-ring1"
+  kms_crypto_key_name = "tenant2-boot1"
   enable_cmek         = true
 }
 
