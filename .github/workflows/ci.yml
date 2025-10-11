@@ -15,6 +15,8 @@ jobs:
     permissions:
       id-token: write
       contents: read
+    env:
+      credentials_json: ${{ secrets.TENANT1_SA_KEY }}
 
     steps:
       - name: Check out code
@@ -54,9 +56,6 @@ jobs:
         id: plan
         run: terraform plan -no-color
         continue-on-error: true
-        env:
-          TF_VAR_tenant_project_id: tanent1
-          TF_VAR_tenant_project_id_2: tanent2
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main'

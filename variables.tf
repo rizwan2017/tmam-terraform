@@ -2,13 +2,13 @@
 variable "tenant_project_id" {
   description = "The project ID to deploy the resources to"
   type        = string
-  default     = "tenant1"
+  default     = "tanent1"
 }
 
 variable "tenant_project_id_2" {
   description = "The project ID to deploy the resources to"
   type        = string
-  default     = "tenant2"
+  default     = "tanent2"
 }
 
 variable "region" {
