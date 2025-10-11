@@ -1,32 +1,32 @@
 provider "google" {
   alias   = "tenant1"
-  project = "tentant-1"
-  region  = "us-central1"
-  zone    = "us-central1-a"
+  project = var.tenant_project_id
+  region  = var.region
+  zone    = var.zone
 
 }
 
 provider "google-beta" {
   alias   = "tenant1"
-  project = "tentant-1"
-  region  = "us-central1"
-  zone    = "us-central1-a"
+  project = var.tenant_project_id
+  region  = var.region
+  zone    = var.zone
 
 }
 
 provider "google" {
   alias   = "tenant2"
-  project = "tenant-2-474611"
-  region  = "us-central1"
-  zone    = "us-central1-a"
+  project = var.tenant_project_id_2
+  region  = var.region
+  zone    = var.zone
 
 }
 
 provider "google-beta" {
   alias   = "tenant2"
-  project = "tenant-2-474611"
-  region  = "us-central1"
-  zone    = "us-central1-a"
+  project = var.tenant_project_id_2
+  region  = var.region
+  zone    = var.zone
 
 }
 
