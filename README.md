@@ -1,2 +1,26 @@
 # tmam-terraform
 This repo used for Tmam interview assessment 
+
+### Terraform prerequisites
+
+- **Projects**: Create two GCP projects and attach billing (example: `tanent1`, `tanent2`).
+- **APIs**: Enable `compute.googleapis.com`, `iam.googleapis.com`, and if using CMEK, `cloudkms.googleapis.com` in both projects.
+- **Terraform service account**: In `tanent1`, create `terraform@tanent1.iam.gserviceaccount.com` and generate a JSON key for CI.
+- **IAM in tanent1 (on the project)**: Grant to that SA: `roles/viewer`, `roles/compute.admin`, `roles/compute.networkAdmin`, `roles/compute.securityAdmin`, `roles/cloudkms.admin`.
+- **Cross-project IAM in tanent2 (on the project)**: Grant the same roles to the principal `serviceAccount:terraform@tanent1.iam.gserviceaccount.com`.
+- **Service Account User on default compute SA**: In each project, grant `roles/iam.serviceAccountUser` on `${PROJECT_NUMBER}-compute@developer.gserviceaccount.com` to the Terraform SA.
+- **Remote state bucket**: In project `xxx`, create GCS bucket (example: `xxx-gcp-tf-state`) with Uniform access and Object versioning. Grant the Terraform SA `Storage Object Admin` and `Storage Legacy Bucket Reader` on the bucket.
+
+- **Repo config**:
+  - Check `tmam-terraform/backend.tf` points to the bucket and prefix.
+  - Set project IDs in `tmam-terraform/variables.tf`
+  
+- **GitHub Actions secrets**: Add `TENANT1_SA_KEY` (full JSON of the Terraform SA) and `REPO_TOKEN` (token used by checkout).
+
+After the above:
+
+```bash
+terraform init -migrate-state
+terraform plan
+terraform apply -auto-approve
+```
