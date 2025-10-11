@@ -55,13 +55,13 @@ jobs:
       - name: Terraform Plan
         id: plan
         run: terraform plan -no-color
-        continue-on-error: true
+        continue-on-error: false
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main'
         id: apply
         run: terraform apply -auto-approve
-        continue-on-error: true
+        continue-on-error: false
 
       - name: Exit status
         id: exit
