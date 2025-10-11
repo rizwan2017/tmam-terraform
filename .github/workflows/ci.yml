@@ -54,6 +54,9 @@ jobs:
         id: plan
         run: terraform plan -no-color
         continue-on-error: true
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GCP_SA_KEY }}   # JSON key
+          TF_VAR_tenant_project_id: tanent1
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main'
